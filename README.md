@@ -1,205 +1,40 @@
-# Telecom Customer Churn Prediction using Machine Learning
+# Which telecom customers should receive a retention offer?
 
-> Predicting high-value telecom customer churn using Machine Learning and optimizing customer retention through a Supply Chain-inspired decision framework.
+**M. S. Ramaiah University of Applied Sciences · Group dissertation · Vijay Rangaswamy and team**
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML-orange?logo=scikitlearn)
-![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas)
-![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter)
-![Status](https://img.shields.io/badge/Status-Completed-success)
+The project uses monthly recharge and usage records to identify high-value customers at risk of becoming inactive. The decision is how to prioritise limited outreach when some customers are more valuable and some churners are hard to identify.
 
----
+[Analysis notebook](notebooks/telecom_churn_prediction.ipynb) · [Dissertation](report/telecom_churn_dissertation.pdf) · [Model slides](presentations/telecom_churn_ml_presentation.pptx) · [Retention strategy](presentations/scm_retention_optimization.pptx)
 
-## Project Overview
+## What the classifier caught
 
-Customer churn is one of the biggest challenges faced by telecom companies. Acquiring new customers is significantly more expensive than retaining existing ones, making churn prediction an important business problem.
+The tuned random forest produced the following counts on the notebook's stratified 30% test split. Each row represents one observed outcome.
 
-This project develops an end-to-end Machine Learning pipeline to identify high-value customers who are likely to churn. In addition to predictive modeling, the project introduces a Supply Chain-inspired retention strategy that prioritizes customers based on churn risk and business value, enabling more efficient allocation of retention resources.
+| Observed outcome | Flagged | Unflagged | Total |
+|---|---:|---:|---:|
+| Churn | 292 | 311 | 603 |
+| Active | 112 | 7,156 | 7,268 |
+| Total | 404 | 7,467 | 7,871 |
 
----
+**Precision was 72.3% and recall was 48.4%.** Of 404 flagged accounts, 292 met the churn definition. The classifier missed 311 churners, more than half of the observed cases. The notebook reports ROC AUC of 0.93 for this run. Its later forest refit uses a different configuration and yields different counts.
 
-## Objectives
+## From prediction to outreach
 
-- Predict telecom customer churn using Machine Learning.
-- Identify high-value customers with a higher probability of leaving.
-- Compare multiple classification algorithms.
-- Improve prediction accuracy through feature engineering and dimensionality reduction.
-- Develop a data-driven retention strategy using Supply Chain Management concepts.
+1. **Select the cohort.** Rank customers by average recharge in months 6 and 7. Retain those at or above the 70th percentile.
+2. **Define the outcome.** Label a customer as churned when both call minutes and internet usage are zero in month 9. This is an inactivity proxy.
+3. **Compare models.** The notebook explores logistic regression, PCA, a decision tree and random forests.
+4. **Prioritise outreach.** The separate retention rule uses a score of at least 0.70 for high risk. Within that group, month 7 recharge above 478 triggers immediate action.
 
----
+| Proposed action | Accounts |
+|---|---:|
+| Immediate | 68 |
+| Targeted | 162 |
+| No action | 7,641 |
 
-## Dataset
+The rule flags 230 accounts, so the classifier's 72.3% precision cannot be assigned to this smaller group. A campaign would need a separate evaluation and a control group to measure incremental retention.
 
-The dataset consists of telecom customer behavioral data collected over multiple months.
+## Reproduction notes
 
-**Dataset Characteristics**
+The figures above come from saved notebook outputs. The repository does not include the original 99,999-row file. To rerun, obtain the matching four-month dataset and place `telecom_churn_data.csv` in the notebook's working directory. The notebook uses Python, pandas, NumPy, Matplotlib, seaborn, scikit-learn, statsmodels, IPython and six. Package versions were not recorded.
 
-- 99,999 customer records
-- 226 features
-- Monthly telecom usage data
-- Recharge behavior
-- Call and internet usage
-- Customer activity patterns
-
-> **Note:**  
-> The dataset is not included in this repository due to GitHub file size limitations. Please download it separately and place it inside the `dataset/` directory.
-
----
-
-## Machine Learning Workflow
-
-```
-Raw Dataset
-      │
-      ▼
-Data Cleaning
-      │
-      ▼
-Missing Value Treatment
-      │
-      ▼
-Feature Engineering
-      │
-      ▼
-High Value Customer Selection
-      │
-      ▼
-Churn Definition
-      │
-      ▼
-Train/Test Split
-      │
-      ▼
-Model Training
-      │
-      ▼
-Model Evaluation
-      │
-      ▼
-Customer Retention Strategy
-```
-
----
-
-## Models Evaluated
-
-The following machine learning algorithms were implemented and compared:
-
-- Logistic Regression
-- Logistic Regression with PCA
-- Decision Tree Classifier
-- Random Forest Classifier
-
-Performance was evaluated using:
-
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- ROC-AUC
-
-The Random Forest model demonstrated the strongest predictive performance and was selected for the final retention framework.
-
----
-
-## Supply Chain Optimization
-
-Beyond churn prediction, this project integrates Supply Chain Management principles into customer retention.
-
-Customers are segmented based on:
-
-- Churn probability
-- Customer value
-- Business impact
-
-This enables:
-
-- Prioritized retention campaigns
-- Efficient marketing budget allocation
-- Improved customer lifetime value
-- Data-driven business decision making
-
----
-
-## Repository Structure
-
-```
-telecom-churn-prediction-ml-scm/
-
-├── dataset/
-├── images/
-├── notebooks/
-│   └── telecom_churn_prediction_portfolio.ipynb
-├── presentations/
-├── report/
-├── results/
-├── src/
-└── README.md
-```
-
----
-
-## Technologies Used
-
-### Programming
-
-- Python
-
-### Libraries
-
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-
-### Machine Learning
-
-- Logistic Regression
-- Principal Component Analysis (PCA)
-- Decision Tree
-- Random Forest
-
-### Development
-
-- Jupyter Notebook
-- Git
-- GitHub
-
----
-
-## Results
-
-Key outcomes of the project include:
-
-- Comprehensive data preprocessing pipeline
-- High-value customer identification
-- Feature engineering for churn prediction
-- Comparative evaluation of multiple ML models
-- Supply Chain-inspired customer retention framework
-
----
-
-## Future Improvements
-
-- Hyperparameter optimization using GridSearchCV
-- XGBoost and LightGBM implementation
-- Model deployment using Flask/FastAPI
-- Interactive dashboard using Streamlit
-- Real-time churn prediction API
-
----
-
-## Contributors
-
-This project was completed as part of an academic group project.
-
----
-
-## Acknowledgements
-
-This project was developed as part of the B.Sc. Data Science & Analytics curriculum at **M. S. Ramaiah University of Applied Sciences**.
-
----
-
-
+Several preparation steps occur before the split. A stronger follow-up would fit all learned transformations inside each training fold, then evaluate the outreach rule on a later cohort. The current results describe a retrospective experiment. No financial savings were measured.
